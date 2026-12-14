@@ -23,6 +23,7 @@ import { PillInput } from '../common/PillInput'
 import { StatCard } from '../common/StatCard'
 import { SelectField } from '../common/SelectField'
 import { StampInputs } from '../stamp/StampInputs'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 
 type FarmingCategory = keyof typeof farmingRewards
 type FarmingLevel = keyof (typeof farmingRewards)[FarmingCategory]
@@ -1027,7 +1028,7 @@ const ScheduleCard = memo(function ScheduleCard({ item, dailyStamina, onRemove, 
           <strong>{item.name} </strong>
           <span>{item.source}</span>
         </div>
-        <button type="button" className="mini-tab" onClick={() => onRemove(item.id)}>Remove</button>
+        <button type="button" className="mini-tab mini-tab--danger" onClick={() => onRemove(item.id)}>Remove</button>
       </div>
       <div className="farming-progress" aria-label={`${item.name} progress ${progressPercent}%`}>
         <span style={{ width: `${progressPercent}%` }} />
@@ -1074,6 +1075,7 @@ export function DailyScheduleContent() {
   const [packKansOwned, setPackKansOwned] = useState(defaultAppState.extraInput.packKansOwned)
   const [message, setMessage] = useState('')
   const [exportResult, setExportResult] = useState<ExportResult>(null)
+  const [pendingRemoval, setPendingRemoval] = useState<ScheduleItem | null>(null)
   const importInputRef = useRef<HTMLInputElement>(null)
 
   const packCharacterResult = useCharacterCalculator(packCharacterState)
@@ -1280,9 +1282,22 @@ export function DailyScheduleContent() {
     )
   }, [])
 
-  const removeItem = useCallback((id: string) => {
-    setSchedule((current) => current.filter((item) => item.id !== id))
+  const requestRemove = useCallback((id: string) => {
+    const item = schedule.find((entry) => entry.id === id)
+    if (item) setPendingRemoval(item)
+  }, [schedule])
+
+  const cancelRemove = useCallback(() => {
+    setPendingRemoval(null)
   }, [])
+
+  const confirmRemove = useCallback(() => {
+    if (!pendingRemoval) return
+
+    setSchedule((current) => current.filter((item) => item.id !== pendingRemoval.id))
+    setMessage(`${pendingRemoval.name} removed. Press Save to persist this change.`)
+    setPendingRemoval(null)
+  }, [pendingRemoval])
 
   const resetSchedule = useCallback(() => {
     setSchedule([])
@@ -1361,80 +1376,100 @@ export function DailyScheduleContent() {
     totalKansNeeded,
   ])
 
-  switch (view) {
-    case 'entry':
-      return (
-        <EntryView
-          importInput={importInput}
-          message={message}
-          onImportClick={openImportDialog}
-          onLoad={loadFromStorage}
-          onSetup={goToSetup}
-        />
-      )
-    case 'setup':
-      return (
-        <SetupView
-          availableColors={availableColors}
-          availableLevels={availableLevels}
-          characterFarmLevel={characterFarmLevel}
-          dailyStamina={dailyStamina}
-          isManualAutoConvertCategory={isManualAutoConvertCategory}
-          kansOwned={packKansOwned}
-          packType={packType}
-          selectedPackId={selectedPackId}
-          stampCoreState={packCoreStampState}
-          stampNexusMissing={stampNexusMissing}
-          stampSetState={packSetStampState}
-          totalKansNeeded={totalKansNeeded}
-          manualSelection={{ ...manualSelection, color: selectedColor, farmLevel: selectedFarmLevel }}
-          selectedColor={selectedColor}
-          selectedRewardAmount={selectedRewardSummary.amount}
-          selectedRewardUnit={selectedRewardSummary.unit}
-          selectedStamina={manualSelection.category === 'kans' ? 0 : selectedReward?.stamina ?? 0}
-          setupMode={setupMode}
-          characterState={packCharacterState}
-          skillState={packSkillState}
-          weaponState={packWeaponState}
-          onBack={goToEntry}
-          onCharacterChange={setPackCharacterState}
-          onCharacterFarmLevelChange={setCharacterFarmLevel}
-          onDailyStaminaChange={setDailyStamina}
-          onKansOwnedChange={setPackKansOwned}
-          onGenerateCharacterPack={generatePack}
-          onGenerateManual={generateManualSchedule}
-          onManualSelectionChange={(selection) => setManualSelection((current) => ({ ...current, ...selection }))}
-          onSelectPack={selectPack}
-          onSetupModeChange={setSetupMode}
-          onSkillChange={setPackSkillState}
-          onStampCoreChange={setPackCoreStampState}
-          onStampSetChange={setPackSetStampState}
-          onWeaponChange={setPackWeaponState}
-        />
-      )
-    case 'schedule':
-      return (
-        <ScheduleView
-          exportResult={exportResult}
-          importInput={importInput}
-          message={message}
-          isMobileView={isMobileView}
-          dailyStamina={dailyStamina}
-          schedule={schedule}
-          onCloseExportResult={() => setExportResult(null)}
-          onEntry={goToEntry}
-          onExport={exportSchedule}
-          onImportClick={openImportDialog}
-          onLoad={loadFromStorage}
-          onRemove={removeItem}
-          onReset={resetSchedule}
-          onSave={saveSchedule}
-          onSetup={goToSetup}
-          onTargetEdit={editTarget}
-          onUpdateProgress={updateProgress}
-          onUpdateCard={onUpdateCard}
-          onShareExport={shareExport}
-        />
-      )
+  const renderView = () => {
+    switch (view) {
+      case 'entry':
+        return (
+          <EntryView
+            importInput={importInput}
+            message={message}
+            onImportClick={openImportDialog}
+            onLoad={loadFromStorage}
+            onSetup={goToSetup}
+          />
+        )
+      case 'setup':
+        return (
+          <SetupView
+            availableColors={availableColors}
+            availableLevels={availableLevels}
+            characterFarmLevel={characterFarmLevel}
+            dailyStamina={dailyStamina}
+            isManualAutoConvertCategory={isManualAutoConvertCategory}
+            kansOwned={packKansOwned}
+            packType={packType}
+            selectedPackId={selectedPackId}
+            stampCoreState={packCoreStampState}
+            stampNexusMissing={stampNexusMissing}
+            stampSetState={packSetStampState}
+            totalKansNeeded={totalKansNeeded}
+            manualSelection={{ ...manualSelection, color: selectedColor, farmLevel: selectedFarmLevel }}
+            selectedColor={selectedColor}
+            selectedRewardAmount={selectedRewardSummary.amount}
+            selectedRewardUnit={selectedRewardSummary.unit}
+            selectedStamina={manualSelection.category === 'kans' ? 0 : selectedReward?.stamina ?? 0}
+            setupMode={setupMode}
+            characterState={packCharacterState}
+            skillState={packSkillState}
+            weaponState={packWeaponState}
+            onBack={goToEntry}
+            onCharacterChange={setPackCharacterState}
+            onCharacterFarmLevelChange={setCharacterFarmLevel}
+            onDailyStaminaChange={setDailyStamina}
+            onKansOwnedChange={setPackKansOwned}
+            onGenerateCharacterPack={generatePack}
+            onGenerateManual={generateManualSchedule}
+            onManualSelectionChange={(selection) => setManualSelection((current) => ({ ...current, ...selection }))}
+            onSelectPack={selectPack}
+            onSetupModeChange={setSetupMode}
+            onSkillChange={setPackSkillState}
+            onStampCoreChange={setPackCoreStampState}
+            onStampSetChange={setPackSetStampState}
+            onWeaponChange={setPackWeaponState}
+          />
+        )
+      case 'schedule':
+        return (
+          <ScheduleView
+            exportResult={exportResult}
+            importInput={importInput}
+            message={message}
+            isMobileView={isMobileView}
+            dailyStamina={dailyStamina}
+            schedule={schedule}
+            onCloseExportResult={() => setExportResult(null)}
+            onEntry={goToEntry}
+            onExport={exportSchedule}
+            onImportClick={openImportDialog}
+            onLoad={loadFromStorage}
+            onRemove={requestRemove}
+            onReset={resetSchedule}
+            onSave={saveSchedule}
+            onSetup={goToSetup}
+            onTargetEdit={editTarget}
+            onUpdateProgress={updateProgress}
+            onUpdateCard={onUpdateCard}
+            onShareExport={shareExport}
+          />
+        )
+    }
   }
+
+  return (
+    <>
+      {renderView()}
+      <ConfirmDialog
+        open={pendingRemoval !== null}
+        title="Remove this farming target?"
+        description={pendingRemoval
+          ? `"${pendingRemoval.name}" will be removed from the schedule.\n\nIts progress will be deleted and this cannot be undone.`
+          : undefined}
+        confirmLabel="Remove"
+        cancelLabel="Cancel"
+        tone="danger"
+        onCancel={cancelRemove}
+        onConfirm={confirmRemove}
+      />
+    </>
+  )
 }
