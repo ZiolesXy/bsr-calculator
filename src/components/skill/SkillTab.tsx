@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { useSkillState } from '../../context/AppStateContext'
 import { useSkillCalculator } from '../../hooks/useSkillCalculator'
 import { skillLevels, skillTypes } from '../../utils/calculator'
+import { formatNumber } from '../../utils/formatter'
 import { FieldGroup, ResetButton } from '../common/FieldGroup'
 import { PillInput } from '../common/PillInput'
 import { SelectField } from '../common/SelectField'
@@ -98,6 +99,7 @@ export function SkillTab({ showOutput = true }: SkillTabProps) {
                 key={color}
                 label={`${color} art`}
                 color={color}
+                material="art"
                 value={state.ownedArts[color]}
                 onChange={(value) =>
                   setSkillState((prev) => ({
@@ -110,6 +112,7 @@ export function SkillTab({ showOutput = true }: SkillTabProps) {
             <PillInput
               label="Omamori owned"
               color="yellow"
+              material="omamori"
               value={state.ownedOmamori}
               onChange={(value) => setSkillState((prev) => ({ ...prev, ownedOmamori: value }))}
             />
@@ -168,22 +171,31 @@ export function SkillTab({ showOutput = true }: SkillTabProps) {
       </section>
 
       {showOutput && (
-        <ResultPanel eyebrow="Skill output">
+        <ResultPanel
+          eyebrow="Skill output"
+          watermark="参"
+          hero={{
+            label: 'Total Kans',
+            value: totalKans,
+            hint: `${formatNumber(result.passiveMissingOmamori)} Omamori missing · ${state.selectedTypes.length} skill types`,
+          }}
+        >
           <ResultGroup title="Arts needed">
             <RarityChips
+              material="art"
               items={artColors.map((color) => ({ color, value: result.needed[color] }))}
             />
           </ResultGroup>
 
           <ResultGroup title="Kans">
-            <ResultRow label="Skill kans" value={result.totals.kans} />
-            <ResultRow label="Passive kans" value={result.passiveTotalKans} />
-            <ResultRow label="Total" value={totalKans} tone="accent" />
+            <ResultRow label="Skill kans" value={result.totals.kans} material="kans" />
+            <ResultRow label="Passive kans" value={result.passiveTotalKans} material="kans" />
+            <ResultRow label="Total" value={totalKans} tone="accent" material="kans" />
           </ResultGroup>
 
           <ResultGroup title="Omamori">
-            <ResultRow label="Passive total" value={result.passiveTotalOmamori} tone="muted" />
-            <ResultRow label="Missing omamori" value={result.passiveMissingOmamori} tone="accent" />
+            <ResultRow label="Passive total" value={result.passiveTotalOmamori} tone="muted" material="omamori" rarity="yellow" />
+            <ResultRow label="Missing omamori" value={result.passiveMissingOmamori} tone="accent" material="omamori" rarity="yellow" />
           </ResultGroup>
         </ResultPanel>
       )}

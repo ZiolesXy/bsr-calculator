@@ -3,6 +3,7 @@ import { useCharacterState } from '../../context/AppStateContext'
 import { useCharacterCalculator } from '../../hooks/useCharacterCalculator'
 import type { ResourceColor } from '../../types'
 import { levelMilestones, materialModes } from '../../utils/calculator'
+import { formatNumber } from '../../utils/formatter'
 import { FieldGroup, ResetButton } from '../common/FieldGroup'
 import { PillInput } from '../common/PillInput'
 import { SelectField } from '../common/SelectField'
@@ -73,6 +74,7 @@ export function CharacterTab({ showOutput = true }: CharacterTabProps) {
                 key={color}
                 label={`${color} books`}
                 color={color}
+                material="book"
                 value={state.ownedBooks[color]}
                 onChange={(value) =>
                   setCharacterState((prev) => ({
@@ -96,6 +98,7 @@ export function CharacterTab({ showOutput = true }: CharacterTabProps) {
                 key={color}
                 label={`${color} essence`}
                 color={color}
+                material="essence"
                 value={state.ownedEssences[color]}
                 onChange={(value) =>
                   setCharacterState((prev) => ({
@@ -110,7 +113,16 @@ export function CharacterTab({ showOutput = true }: CharacterTabProps) {
       </section>
 
       {showOutput && (
-        <ResultPanel eyebrow="Character output">
+        <ResultPanel
+          eyebrow="Character output"
+          watermark="壱"
+          hero={{
+            label: 'Missing EXP',
+            value: result.missingExp,
+            hint: `${formatNumber(result.levelKans + result.ascensionKans)} Kans total`,
+            progress: result.expRequired > 0 ? Math.min(1, result.ownedExp / result.expRequired) : 1,
+          }}
+        >
           <ResultGroup title="EXP">
             <ResultRow label="Total EXP" value={result.expRequired} />
             <ResultRow label="Owned EXP" value={result.ownedExp} tone="muted" />
@@ -120,6 +132,7 @@ export function CharacterTab({ showOutput = true }: CharacterTabProps) {
 
           <ResultGroup title="Books to prepare">
             <RarityChips
+              material="book"
               items={bookColors.map((color) => ({
                 color,
                 value: result.recommendation.counts[color],
@@ -129,12 +142,13 @@ export function CharacterTab({ showOutput = true }: CharacterTabProps) {
           </ResultGroup>
 
           <ResultGroup title="Kans">
-            <ResultRow label="Level kans" value={result.levelKans} />
-            <ResultRow label="Ascension kans" value={result.ascensionKans} />
+            <ResultRow label="Level kans" value={result.levelKans} material="kans" />
+            <ResultRow label="Ascension kans" value={result.ascensionKans} material="kans" />
           </ResultGroup>
 
           <ResultGroup title="Essence needed">
             <RarityChips
+              material="essence"
               items={essenceColors.map((color) => ({
                 color,
                 value: result.essenceNeeded[color],

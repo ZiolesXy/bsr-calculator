@@ -1,6 +1,14 @@
 import type { TabDefinition, TabId } from '../../types'
 import { navIcons } from './navIcons'
 
+const mobileLabels: Partial<Record<TabId, string>> = {
+  character: 'CHAR',
+  weapon: 'WPN',
+  skill: 'SKILL',
+  stamp: 'STAMP',
+  extra: 'EXTRA',
+}
+
 type BottomNavProps = {
   activeTab: TabId
   onChange: (tabId: TabId) => void
@@ -14,6 +22,7 @@ export function BottomNav({ activeTab, onChange, tabs }: BottomNavProps) {
     <nav className="bottom-nav" aria-label="Main navigation">
       {primaryTabs.map((tab) => {
         const Icon = navIcons[tab.id]
+        const label = mobileLabels[tab.id] ?? tab.label
 
         return (
           <button
@@ -21,10 +30,11 @@ export function BottomNav({ activeTab, onChange, tabs }: BottomNavProps) {
             type="button"
             className="bottom-nav__item"
             aria-current={tab.id === activeTab ? 'page' : undefined}
+            aria-label={tab.label}
             onClick={() => onChange(tab.id)}
           >
             <Icon aria-hidden="true" />
-            <span>{tab.label}</span>
+            <span>{label}</span>
           </button>
         )
       })}

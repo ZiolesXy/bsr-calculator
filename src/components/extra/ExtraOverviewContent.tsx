@@ -2,6 +2,7 @@ import type { MaterialRecommendation, ResourceColor } from '../../types'
 import { formatNumber } from '../../utils/formatter'
 import { StatCard } from '../common/StatCard'
 import { RarityChips } from '../result/ResultPanel'
+import { type MaterialType } from '../ui/MaterialIcon'
 
 type StampSummary = {
   missingExp: number
@@ -42,15 +43,17 @@ const threeColors: Array<'green' | 'blue' | 'purple'> = ['green', 'blue', 'purpl
 
 function MaterialLine({
   label,
+  material,
   items,
 }: {
   label: string
+  material?: MaterialType
   items: Array<{ color: ResourceColor; value: number }>
 }) {
   return (
     <div className="material-line">
       <span className="material-line__label">{label}</span>
-      <RarityChips items={items} />
+      <RarityChips items={items} material={material} />
     </div>
   )
 }
@@ -86,6 +89,7 @@ export function ExtraOverviewContent({
         </div>
         <MaterialLine
           label="Books"
+          material="book"
           items={fourColors.map((color) => ({
             color,
             value: character.recommendation.counts[color],
@@ -93,6 +97,7 @@ export function ExtraOverviewContent({
         />
         <MaterialLine
           label="Essence"
+          material="essence"
           items={threeColors.map((color) => ({ color, value: character.essenceNeeded[color] }))}
         />
       </article>
@@ -109,6 +114,7 @@ export function ExtraOverviewContent({
         </div>
         <MaterialLine
           label="Tamahagane"
+          material="tamahagane"
           items={fourColors.map((color) => ({
             color,
             value: weapon.recommendation.counts[color],
@@ -116,6 +122,7 @@ export function ExtraOverviewContent({
         />
         <MaterialLine
           label="Hammers"
+          material="hammer"
           items={threeColors.map((color) => ({ color, value: weapon.hammerNeeded[color] }))}
         />
       </article>
@@ -135,6 +142,7 @@ export function ExtraOverviewContent({
         </div>
         <MaterialLine
           label="Arts"
+          material="art"
           items={threeColors.map((color) => ({ color, value: skill.needed[color] }))}
         />
       </article>
@@ -151,6 +159,7 @@ export function ExtraOverviewContent({
         </div>
         <MaterialLine
           label="Cards"
+          material="card"
           items={fourColors.map((color) => ({
             color,
             value: stampCore.recommendation.counts[color],
@@ -170,6 +179,7 @@ export function ExtraOverviewContent({
         </div>
         <MaterialLine
           label="Cards"
+          material="card"
           items={fourColors.map((color) => ({
             color,
             value: stampSet.recommendation.counts[color],

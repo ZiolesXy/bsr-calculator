@@ -18,6 +18,7 @@ import { useStampCalculator } from '../../hooks/useStampCalculator'
 import { useWeaponCalculator } from '../../hooks/useWeaponCalculator'
 import type { CharacterState, ResourceColor, SkillState, StampState, WeaponState } from '../../types'
 import { levelMilestones, skillLevels, skillTypes } from '../../utils/calculator'
+import { MaterialIcon } from '../ui/MaterialIcon'
 import { formatNumber } from '../../utils/formatter'
 import { PillInput } from '../common/PillInput'
 import { StatCard } from '../common/StatCard'
@@ -1024,9 +1025,16 @@ const ScheduleCard = memo(function ScheduleCard({ item, dailyStamina, onRemove, 
   return (
     <article className="farming-card">
       <div className="farming-card__header">
-        <div>
-          <strong>{item.name} </strong>
-          <span>{item.source}</span>
+        <div className="farming-card__title-row">
+          <MaterialIcon
+            type={item.category}
+            rarity={item.category === 'kans' ? 'neutral' : item.color}
+            size="md"
+          />
+          <div className="farming-card__title-copy">
+            <strong>{item.name} </strong>
+            <span>{item.source}</span>
+          </div>
         </div>
         <button type="button" className="mini-tab mini-tab--danger" onClick={() => onRemove(item.id)}>Remove</button>
       </div>

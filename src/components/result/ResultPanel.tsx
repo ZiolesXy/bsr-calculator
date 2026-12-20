@@ -5,6 +5,8 @@ import { useCountUp } from '../../hooks/useCountUp'
 import { useResponsive } from '../../hooks/useResponsive'
 import type { ResourceColor } from '../../types'
 import { formatNumber } from '../../utils/formatter'
+import { EditorialWatermark } from '../ui/EditorialWatermark'
+import { MaterialIcon, type MaterialRarity, type MaterialType } from '../ui/MaterialIcon'
 
 const rarityLabels: Record<ResourceColor, string> = {
   green: 'Green',
@@ -26,18 +28,24 @@ type ResultPanelProps = {
   hero?: ResultHeroData
   children: ReactNode
   note?: string
+  watermark?: string
 }
 
-export function ResultPanel({ eyebrow = 'Output', hero, children, note }: ResultPanelProps) {
+export function ResultPanel({ eyebrow = 'Output', hero, children, note, watermark }: ResultPanelProps) {
   const { isMobile } = useResponsive()
   const [expanded, setExpanded] = useState(false)
   const open = !isMobile || expanded
 
   return (
-    <section className="panel result-panel" data-expanded={open} aria-label="Calculation results">
+    <section
+      className="panel result-panel editorial-grain"
+      data-expanded={open}
+      aria-label="Calculation results"
+    >
+      {watermark && <EditorialWatermark glyph={watermark} />}
       <header className="result-panel__head">
         <span className="result-panel__eyebrow">{eyebrow}</span>
-        {isMobile && (
+        {isMobile ? (
           <button
             type="button"
             className="result-panel__toggle"
@@ -47,6 +55,8 @@ export function ResultPanel({ eyebrow = 'Output', hero, children, note }: Result
             {expanded ? 'Hide details' : 'Details'}
             <ChevronUp aria-hidden="true" className={expanded ? 'is-open' : undefined} />
           </button>
+        ) : (
+          <span className="result-panel__badge">Sticky output</span>
         )}
       </header>
 
@@ -104,12 +114,15 @@ type ResultRowProps = {
   value: number | string
   hint?: string
   tone?: 'muted' | 'accent' | 'danger'
+  material?: MaterialType
+  rarity?: MaterialRarity
 }
 
-export function ResultRow({ label, value, hint, tone }: ResultRowProps) {
+export function ResultRow({ label, value, hint, tone, material, rarity = 'neutral' }: ResultRowProps) {
   return (
     <div className="result-row" data-tone={tone}>
-      <span className="result-row__label">
+      <span className={`result-row__label${material ? ' result-row__label--with-icon' : ''}`}>
+        {material && <MaterialIcon type={material} rarity={rarity} size="xs" />}
         {label}
         {hint && <small>{hint}</small>}
       </span>
@@ -128,10 +141,11 @@ type RarityChipItem = {
 
 type RarityChipsProps = {
   items: RarityChipItem[]
+  material?: MaterialType
   emptyLabel?: string
 }
 
-export function RarityChips({ items, emptyLabel = 'Nothing needed' }: RarityChipsProps) {
+export function RarityChips({ items, material, emptyLabel = 'Nothing needed' }: RarityChipsProps) {
   const active = items.filter((item) => item.value > 0)
 
   if (active.length === 0) return <p className="result-empty">{emptyLabel}</p>
@@ -140,7 +154,11 @@ export function RarityChips({ items, emptyLabel = 'Nothing needed' }: RarityChip
     <div className="rarity-chips">
       {active.map((item) => (
         <span key={item.color} className={`rarity-chip rarity-chip--${item.color}`}>
-          <span className="rarity-chip__dot" aria-hidden="true" />
+          {material ? (
+            <MaterialIcon type={material} rarity={item.color} size="xs" framed={false} />
+          ) : (
+            <span className="rarity-chip__dot" aria-hidden="true" />
+          )}
           <span className="rarity-chip__label">{rarityLabels[item.color]}</span>
           <strong className="num">{formatNumber(item.value)}</strong>
           {item.percent !== undefined && <small className="num">{item.percent.toFixed(0)}%</small>}

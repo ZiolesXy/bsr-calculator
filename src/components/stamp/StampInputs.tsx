@@ -63,11 +63,12 @@ export function StampInputs({ kind, state, onChange }: StampInputsProps) {
       >
         <div className="token-grid">
           {cardColors.map((color) => (
-            <PillInput
-              key={color}
-              label={`${color} cards`}
-              color={color}
-              value={state.ownedCards[color]}
+              <PillInput
+                key={color}
+                label={`${color} cards`}
+                color={color}
+                material="card"
+                value={state.ownedCards[color]}
               onChange={(value) =>
                 onChange((prev) => ({
                   ...prev,
@@ -84,6 +85,7 @@ export function StampInputs({ kind, state, onChange }: StampInputsProps) {
           <PillInput
             label="Ectoplasm"
             color="yellow"
+            material="ectoplasm"
             value={state.ownedEctoplasm}
             onChange={(value) => onChange((prev) => ({ ...prev, ownedEctoplasm: value }))}
           />
@@ -113,6 +115,7 @@ export function StampInputs({ kind, state, onChange }: StampInputsProps) {
             <PillInput
               label="Nexus owned"
               color="yellow"
+              material="nexus"
               value={state.ownedNexus}
               onChange={(value) => onChange((prev) => ({ ...prev, ownedNexus: value }))}
             />
