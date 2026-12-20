@@ -1,5 +1,7 @@
 import type { ExtraTabId, MaterialRecommendation, ResourceColor } from '../../types'
+import { formatNumber } from '../../utils/formatter'
 import { ResultGroup, ResultPanel, ResultRow, RarityChips } from '../result/ResultPanel'
+import { type MaterialType } from '../ui/MaterialIcon'
 
 type StampSummary = {
   missingExp: number
@@ -40,15 +42,17 @@ const threeColors: Array<'green' | 'blue' | 'purple'> = ['green', 'blue', 'purpl
 
 function MaterialLine({
   label,
+  material,
   items,
 }: {
   label: string
+  material?: MaterialType
   items: Array<{ color: ResourceColor; value: number }>
 }) {
   return (
     <div className="material-line">
       <span className="material-line__label">{label}</span>
-      <RarityChips items={items} />
+      <RarityChips items={items} material={material} />
     </div>
   )
 }
@@ -83,6 +87,12 @@ export function ExtraOutputPanel({
   return (
     <ResultPanel
       eyebrow={activeExtraTab === 'overview' ? 'Combined overview' : 'Total planner output'}
+      watermark="伍"
+      hero={{
+        label: 'Total Missing EXP',
+        value: totals.totalExpMissing,
+        hint: `${formatNumber(totals.totalKansCombined)} Combined Kans`,
+      }}
     >
       <ResultGroup title="Missing EXP by source">
         <ResultRow label="Character" value={character.missingExp} />
@@ -94,6 +104,7 @@ export function ExtraOutputPanel({
       <ResultGroup title="Materials">
         <MaterialLine
           label="Books"
+          material="book"
           items={fourColors.map((color) => ({
             color,
             value: character.recommendation.counts[color],
@@ -101,6 +112,7 @@ export function ExtraOutputPanel({
         />
         <MaterialLine
           label="Tamahagane"
+          material="tamahagane"
           items={fourColors.map((color) => ({
             color,
             value: weapon.recommendation.counts[color],
@@ -108,31 +120,43 @@ export function ExtraOutputPanel({
         />
         <MaterialLine
           label="Cards"
+          material="card"
           items={combinedCards}
         />
         <MaterialLine
           label="Arts"
+          material="art"
           items={threeColors.map((color) => ({ color, value: skill.needed[color] }))}
         />
         <MaterialLine
           label="Essence"
+          material="essence"
           items={threeColors.map((color) => ({ color, value: character.essenceNeeded[color] }))}
         />
         <MaterialLine
           label="Hammers"
+          material="hammer"
           items={threeColors.map((color) => ({ color, value: weapon.hammerNeeded[color] }))}
         />
       </ResultGroup>
 
       <ResultGroup title="Costs">
-        <ResultRow label="Kans (all sources)" value={totals.totalKansCombined} />
-        <ResultRow label="Weapon gold" value={weapon.gold} />
-        <ResultRow label="Missing omamori" value={skill.passiveMissingOmamori} />
+        <ResultRow
+          label="Combined Kans"
+          value={totals.totalKansCombined}
+          hint="Excludes Weapon Gold"
+          tone="accent"
+          material="kans"
+        />
+        <ResultRow label="Weapon gold" value={weapon.gold} material="gold" rarity="yellow" />
+        <ResultRow label="Missing omamori" value={skill.passiveMissingOmamori} material="omamori" rarity="yellow" />
         <ResultRow
           label="Nexus missing"
           value={stampSet.nexusMissing}
           hint="unfarmable"
           tone={stampSet.nexusMissing > 0 ? 'danger' : 'muted'}
+          material="nexus"
+          rarity="yellow"
         />
         <ResultRow label="Skill types selected" value={skill.skillMultiplier} tone="muted" />
       </ResultGroup>

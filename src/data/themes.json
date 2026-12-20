@@ -1,5 +1,68 @@
 [
   {
+    "id": "faction-shinigami",
+    "label": "Shinigami",
+    "description": "Void Black + Substitute Orange + TYBW Crimson",
+    "group": "faction",
+    "faction": "shinigami",
+    "colors": {
+      "--app-bg": "#09090B",
+      "--surface-primary": "#141417",
+      "--surface-secondary": "#1C1C21",
+      "--surface-accent": "#26160D",
+      "--text-primary": "#F8F8FA",
+      "--text-secondary": "#B4B4BD",
+      "--border-color": "rgba(248, 248, 250, 0.15)",
+      "--brand": "#FF5A00",
+      "--brand-soft": "rgba(255, 90, 0, 0.14)",
+      "--accent-primary": "#FF5A00",
+      "--accent-secondary": "#E11D48",
+      "--shadow-color": "none"
+    }
+  },
+  {
+    "id": "faction-quincy",
+    "label": "Quincy",
+    "description": "Wandenreich Pure White + Ice Blue",
+    "group": "faction",
+    "faction": "quincy",
+    "colors": {
+      "--app-bg": "#F8F8FA",
+      "--surface-primary": "#FFFFFF",
+      "--surface-secondary": "#E4E4E7",
+      "--surface-accent": "#D4D4D8",
+      "--text-primary": "#09090B",
+      "--text-secondary": "#3F3F46",
+      "--border-color": "rgba(9, 9, 11, 0.16)",
+      "--brand": "#0284C7",
+      "--brand-soft": "rgba(2, 132, 199, 0.12)",
+      "--accent-primary": "#0284C7",
+      "--accent-secondary": "#0369A1",
+      "--shadow-color": "none"
+    }
+  },
+  {
+    "id": "faction-arrancar",
+    "label": "Arrancar",
+    "description": "Hueco Mundo Night + Cero Emerald",
+    "group": "faction",
+    "faction": "arrancar",
+    "colors": {
+      "--app-bg": "#050505",
+      "--surface-primary": "#121215",
+      "--surface-secondary": "#1A1A1F",
+      "--surface-accent": "#0B241B",
+      "--text-primary": "#FFFFFF",
+      "--text-secondary": "#B0B7C3",
+      "--border-color": "rgba(255, 255, 255, 0.14)",
+      "--brand": "#10B981",
+      "--brand-soft": "rgba(16, 185, 129, 0.14)",
+      "--accent-primary": "#10B981",
+      "--accent-secondary": "#F43F5E",
+      "--shadow-color": "none"
+    }
+  },
+  {
     "id": "ichigo",
     "label": "Ichigo",
     "description": "getsuga tenshou",

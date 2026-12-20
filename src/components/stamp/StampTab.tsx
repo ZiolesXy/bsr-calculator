@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { useStampStates } from '../../context/AppStateContext'
 import { useStampCalculator } from '../../hooks/useStampCalculator'
 import type { ResourceColor, StampKind, TabDefinition } from '../../types'
+import { formatNumber } from '../../utils/formatter'
 import { ResultGroup, ResultPanel, ResultRow, RarityChips } from '../result/ResultPanel'
 import { TabNavigation } from '../common/TabNavigation'
 import { StampInputs } from './StampInputs'
@@ -51,7 +52,16 @@ export function StampTab({ kind, showOutput = true, tabs, onTabChange }: StampTa
       </section>
 
       {showOutput && (
-        <ResultPanel eyebrow={`${label} output`}>
+        <ResultPanel
+          eyebrow={`${label} output`}
+          watermark="肆"
+          hero={{
+            label: 'Missing EXP',
+            value: result.missingExp,
+            hint: `${formatNumber(result.kans)} Kans · ${formatNumber(result.ectoplasmNeeded)} Ectoplasm`,
+            progress: result.expRequired > 0 ? Math.min(1, result.ownedExp / result.expRequired) : 1,
+          }}
+        >
           <ResultGroup title="EXP">
             <ResultRow label="Total EXP" value={result.expRequired} />
             <ResultRow label="Owned EXP" value={result.ownedExp} tone="muted" />
@@ -61,6 +71,7 @@ export function StampTab({ kind, showOutput = true, tabs, onTabChange }: StampTa
 
           <ResultGroup title="Cards to prepare">
             <RarityChips
+              material="card"
               items={cardColors.map((color) => ({
                 color,
                 value: result.recommendation.counts[color],
@@ -70,16 +81,18 @@ export function StampTab({ kind, showOutput = true, tabs, onTabChange }: StampTa
           </ResultGroup>
 
           <ResultGroup title="Other materials">
-            <ResultRow label="Kans" value={result.kans} />
-            <ResultRow label="Ectoplasm needed" value={result.ectoplasmNeeded} />
+            <ResultRow label="Kans" value={result.kans} material="kans" />
+            <ResultRow label="Ectoplasm needed" value={result.ectoplasmNeeded} material="ectoplasm" rarity="yellow" />
             {kind === 'set' && (
               <>
-                <ResultRow label="Nexus required" value={result.nexusRequired} />
+                <ResultRow label="Nexus required" value={result.nexusRequired} material="nexus" rarity="yellow" />
                 <ResultRow
                   label="Nexus missing"
                   value={result.nexusMissing}
                   hint="unfarmable"
                   tone="danger"
+                  material="nexus"
+                  rarity="yellow"
                 />
               </>
             )}

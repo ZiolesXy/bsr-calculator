@@ -9,10 +9,14 @@ export type MaterialMode = ResourceColor | 'mixed'
 export type MaterialCounts = Record<ResourceColor, number>
 export type ThreeColorCounts = Record<ThreeColor, number>
 
+export type FactionId = 'shinigami' | 'quincy' | 'arrancar'
+
 export type ThemeDefinition = {
   id: string
   label: string
   description: string
+  group?: 'faction' | 'character'
+  faction?: FactionId
   colors: Record<string, string>
 }
 

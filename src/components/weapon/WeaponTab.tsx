@@ -3,6 +3,7 @@ import { useWeaponState } from '../../context/AppStateContext'
 import { useWeaponCalculator } from '../../hooks/useWeaponCalculator'
 import type { ResourceColor } from '../../types'
 import { levelMilestones, materialModes } from '../../utils/calculator'
+import { formatNumber } from '../../utils/formatter'
 import { FieldGroup, ResetButton } from '../common/FieldGroup'
 import { PillInput } from '../common/PillInput'
 import { SelectField } from '../common/SelectField'
@@ -74,6 +75,7 @@ export function WeaponTab({ showOutput = true }: WeaponTabProps) {
                 key={color}
                 label={`${color} tamahagane`}
                 color={color}
+                material="tamahagane"
                 value={state.ownedTamahagane[color]}
                 onChange={(value) =>
                   setWeaponState((prev) => ({
@@ -97,6 +99,7 @@ export function WeaponTab({ showOutput = true }: WeaponTabProps) {
                 key={color}
                 label={`${color} hammer`}
                 color={color}
+                material="hammer"
                 value={state.ownedHammers[color]}
                 onChange={(value) =>
                   setWeaponState((prev) => ({
@@ -111,7 +114,16 @@ export function WeaponTab({ showOutput = true }: WeaponTabProps) {
       </section>
 
       {showOutput && (
-        <ResultPanel eyebrow="Weapon output">
+        <ResultPanel
+          eyebrow="Weapon output"
+          watermark="弐"
+          hero={{
+            label: 'Missing EXP',
+            value: result.missingExp,
+            hint: `${formatNumber(result.gold)} Gold · ${formatNumber(result.ascension)} Kans`,
+            progress: result.expRequired > 0 ? Math.min(1, result.ownedExp / result.expRequired) : 1,
+          }}
+        >
           <ResultGroup title="EXP">
             <ResultRow label="Total EXP" value={result.expRequired} />
             <ResultRow label="Owned EXP" value={result.ownedExp} tone="muted" />
@@ -121,6 +133,7 @@ export function WeaponTab({ showOutput = true }: WeaponTabProps) {
 
           <ResultGroup title="Tamahagane to prepare">
             <RarityChips
+              material="tamahagane"
               items={tamahaganeColors.map((color) => ({
                 color,
                 value: result.recommendation.counts[color],
@@ -131,13 +144,14 @@ export function WeaponTab({ showOutput = true }: WeaponTabProps) {
 
           <ResultGroup title="Hammers needed">
             <RarityChips
+              material="hammer"
               items={hammerColors.map((color) => ({ color, value: result.hammerNeeded[color] }))}
             />
           </ResultGroup>
 
           <ResultGroup title="Cost">
-            <ResultRow label="Gold" value={result.gold} />
-            <ResultRow label="Ascension kans" value={result.ascension} />
+            <ResultRow label="Gold" value={result.gold} material="gold" rarity="yellow" />
+            <ResultRow label="Ascension kans" value={result.ascension} material="kans" />
           </ResultGroup>
         </ResultPanel>
       )}

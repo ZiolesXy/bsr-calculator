@@ -160,6 +160,11 @@ function AppLayout() {
 
   const openSettings = useCallback(() => openTab('settings'), [openTab])
 
+  const factionThemes = useMemo(
+    () => themeCatalog.filter((theme) => theme.group === 'faction'),
+    [themeCatalog],
+  )
+
   const headerTitle = showExtraBack
     ? (activeExtraTabDefinition?.label ?? currentTab?.label ?? '')
     : (currentTab?.label ?? '')
@@ -185,8 +190,10 @@ function AppLayout() {
         <AppHeader
           backLabel={showExtraBack ? 'Back to Extra' : undefined}
           context={headerContext}
+          factionThemes={factionThemes}
           onBack={showExtraBack ? handleBack : undefined}
           onOpenSettings={openSettings}
+          onThemeChange={setThemeId}
           settingsActive={activeTab === 'settings'}
           theme={activeTheme}
           title={headerTitle}

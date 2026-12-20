@@ -1,6 +1,7 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import type { TabDefinition, TabId, ThemeDefinition } from '../../types'
 import { BrandMark } from './BrandMark'
+import { FactionIcon } from './FactionIcon'
 import { navIcons } from './navIcons'
 
 type SidebarProps = {
@@ -33,16 +34,17 @@ export function Sidebar({
           <BrandMark />
         </span>
         <div className="rail__brand">
-          <strong>BSR</strong>
-          <span>Resource Planner</span>
+          <strong>BSR PLANNER</strong>
+          <span>Soul Resonance</span>
         </div>
       </div>
 
       <nav className="rail__nav" aria-label="Main navigation">
         <span className="rail__group">Calculators</span>
-        {primaryTabs.map((tab) => {
+        {primaryTabs.map((tab, index) => {
           const Icon = navIcons[tab.id]
           const isActive = tab.id === activeTab
+          const num = String(index + 1).padStart(2, '0')
 
           return (
             <button
@@ -51,11 +53,14 @@ export function Sidebar({
               className="rail__item"
               aria-current={isActive ? 'page' : undefined}
               aria-label={tab.label}
-              title={open ? undefined : tab.label}
+              title={open ? undefined : `${num} ${tab.label}`}
               onClick={() => onChange(tab.id)}
             >
               <Icon aria-hidden="true" />
-              <span className="rail__label">{tab.label}</span>
+              <span className="rail__label">
+                <span className="rail__num num">{num}</span>
+                {tab.label}
+              </span>
             </button>
           )
         })}
@@ -68,11 +73,14 @@ export function Sidebar({
             className="rail__item"
             aria-current={activeTab === settingsTab.id ? 'page' : undefined}
             aria-label={settingsTab.label}
-            title={open ? undefined : settingsTab.label}
+            title={open ? undefined : '06 Settings & Themes'}
             onClick={() => onChange(settingsTab.id)}
           >
             <SettingsIcon aria-hidden="true" />
-            <span className="rail__label">{settingsTab.label}</span>
+            <span className="rail__label">
+              <span className="rail__num num">06</span>
+              Settings &amp; Themes
+            </span>
           </button>
         )}
 
@@ -83,10 +91,12 @@ export function Sidebar({
           aria-label={`Theme: ${theme.label}. Open settings`}
           title={open ? undefined : `Theme: ${theme.label}`}
         >
-          <span className="rail__theme-dot" style={{ background: theme.colors['--brand'] }} />
+          <span className="rail__theme-emblem" aria-hidden="true">
+            <FactionIcon themeId={theme.id} size={14} />
+          </span>
           <span className="rail__theme-copy">
             <strong>{theme.label}</strong>
-            <span>Theme</span>
+            <span>Active theme</span>
           </span>
         </button>
 
