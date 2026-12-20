@@ -1,23 +1,20 @@
-import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
+import { startTransition, useCallback, useMemo, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { CharacterTab } from './components/character/CharacterTab'
+import { NextStepStrip } from './components/common/NextStepStrip'
 import { ExtraTab } from './components/extra/ExtraTab'
 import { SettingsTab } from './components/settings/SettingsTab'
 import { SkillTab } from './components/skill/SkillTab'
 import { StampPage } from './components/stamp/StampPage'
 import { WeaponTab } from './components/weapon/WeaponTab'
 import { AppHeader } from './components/ui/AppHeader'
-import { BottomNav } from './components/ui/BottomNav'
 import { Section } from './components/ui/Section'
-import { Sidebar } from './components/ui/Sidebar'
 import { AppStateProvider } from './context/AppStateContext'
 import { useResponsive } from './hooks/useResponsive'
 import { useTheme } from './hooks/useTheme'
 import { useTotalPlannerInit } from './hooks/useTotalPlannerInit'
 import type { ExtraTabId, TabDefinition, TabId } from './types'
 import './App.css'
-
-const RAIL_STORAGE_KEY = 'bsr-rail'
 
 const tabs: Array<TabDefinition<TabId>> = [
   { id: 'character', label: 'Character', eyebrow: 'EXP and ascension' },
@@ -34,6 +31,31 @@ const extraTabs: Array<TabDefinition<ExtraTabId>> = [
   { id: 'daily-schedule', label: 'Daily Schedule', eyebrow: 'Farming tracker' },
 ]
 
+const nextStepMap: Partial<
+  Record<TabId, { description: string; ctaLabel: string; target: TabId }>
+> = {
+  character: {
+    description: 'Continue to Weapon to calculate tamahagane, hammers, and gold.',
+    ctaLabel: '02 Weapon',
+    target: 'weapon',
+  },
+  weapon: {
+    description: 'Continue to Skill to add arts, omamori, and passive boosts.',
+    ctaLabel: '03 Skill',
+    target: 'skill',
+  },
+  skill: {
+    description: 'Continue to Stamp for core, set, and nexus requirements.',
+    ctaLabel: '04 Stamp',
+    target: 'stamp',
+  },
+  stamp: {
+    description: 'Open Extra for combined overview and daily farming schedule.',
+    ctaLabel: '05 Extra',
+    target: 'extra',
+  },
+}
+
 type ActiveTabContentProps = {
   activeExtraTab: ExtraTabId
   activeTab: TabId
@@ -41,6 +63,7 @@ type ActiveTabContentProps = {
   isMobile: boolean
   mobileExtraScreen: 'menu' | 'page'
   onExtraTabChange: (tabId: ExtraTabId) => void
+  onNavigateTab: (tabId: TabId) => void
   onThemeChange: ReturnType<typeof useTheme>['setThemeId']
   themeCatalog: ReturnType<typeof useTheme>['themeCatalog']
 }
@@ -79,49 +102,63 @@ function ActiveTabContent({
   isMobile,
   mobileExtraScreen,
   onExtraTabChange,
+  onNavigateTab,
   onThemeChange,
   themeCatalog,
 }: ActiveTabContentProps) {
-  switch (activeTab) {
-    case 'character':
-      return <CharacterTab />
-    case 'weapon':
-      return <WeaponTab />
-    case 'skill':
-      return <SkillTab />
-    case 'stamp':
-      return <StampPage />
-    case 'extra':
-      if (isMobile && mobileExtraScreen === 'menu') {
-        return <MobileExtraMenu onExtraTabChange={onExtraTabChange} />
-      }
+  const nextStep = nextStepMap[activeTab]
 
-      return (
-        <ExtraTab
-          activeExtraTab={activeExtraTab}
-          onExtraTabChange={onExtraTabChange}
-          extraTabs={extraTabs}
-          showExtraTabNavigation={!isMobile}
+  const content = (() => {
+    switch (activeTab) {
+      case 'character':
+        return <CharacterTab />
+      case 'weapon':
+        return <WeaponTab />
+      case 'skill':
+        return <SkillTab />
+      case 'stamp':
+        return <StampPage />
+      case 'extra':
+        if (isMobile && mobileExtraScreen === 'menu') {
+          return <MobileExtraMenu onExtraTabChange={onExtraTabChange} />
+        }
+
+        return (
+          <ExtraTab
+            activeExtraTab={activeExtraTab}
+            onExtraTabChange={onExtraTabChange}
+            extraTabs={extraTabs}
+            showExtraTabNavigation={!isMobile}
+          />
+        )
+      case 'settings':
+        return <SettingsTab themes={themeCatalog} activeTheme={activeTheme} onThemeChange={onThemeChange} />
+    }
+  })()
+
+  return (
+    <>
+      {content}
+      {nextStep && !isMobile && (
+        <NextStepStrip
+          description={nextStep.description}
+          ctaLabel={nextStep.ctaLabel}
+          target={nextStep.target}
+          onNavigate={onNavigateTab}
         />
-      )
-    case 'settings':
-      return <SettingsTab themes={themeCatalog} activeTheme={activeTheme} onThemeChange={onThemeChange} />
-  }
+      )}
+    </>
+  )
 }
 
 function AppLayout() {
   const [activeTab, setActiveTab] = useState<TabId>('character')
   const [activeExtraTab, setActiveExtraTab] = useState<ExtraTabId>('total-planner')
   const [mobileExtraScreen, setMobileExtraScreen] = useState<'menu' | 'page'>('menu')
-  const [railOpen, setRailOpen] = useState(() => localStorage.getItem(RAIL_STORAGE_KEY) === 'open')
   const { themeCatalog, activeTheme, setThemeId } = useTheme()
   const { isMobile } = useResponsive()
 
   useTotalPlannerInit(activeTab, activeExtraTab)
-
-  useEffect(() => {
-    localStorage.setItem(RAIL_STORAGE_KEY, railOpen ? 'open' : 'closed')
-  }, [railOpen])
 
   const openTab = useCallback((tabId: TabId) => {
     startTransition(() => {
@@ -168,39 +205,31 @@ function AppLayout() {
   const headerTitle = showExtraBack
     ? (activeExtraTabDefinition?.label ?? currentTab?.label ?? '')
     : (currentTab?.label ?? '')
-  const headerContext = showExtraBack
-    ? (activeExtraTabDefinition?.eyebrow ?? currentTab?.eyebrow)
-    : currentTab?.eyebrow
+
+  const isSingleColumn = activeTab === 'settings' || (isMobile && activeTab === 'extra' && mobileExtraScreen === 'menu')
 
   return (
-    <div className="app-shell" data-rail={railOpen ? 'open' : 'closed'}>
-      {!isMobile && (
-        <Sidebar
-          activeTab={activeTab}
-          onChange={openTab}
-          onOpenTheme={openSettings}
-          onToggle={() => setRailOpen((previous) => !previous)}
-          open={railOpen}
-          tabs={tabs}
-          theme={activeTheme}
-        />
-      )}
-
+    <div className="app-shell">
       <div className="app-body">
         <AppHeader
+          activeTab={activeTab}
           backLabel={showExtraBack ? 'Back to Extra' : undefined}
-          context={headerContext}
           factionThemes={factionThemes}
+          isMobile={isMobile}
           onBack={showExtraBack ? handleBack : undefined}
+          onChangeTab={openTab}
           onOpenSettings={openSettings}
           onThemeChange={setThemeId}
           settingsActive={activeTab === 'settings'}
+          tabs={tabs}
           theme={activeTheme}
           title={headerTitle}
         />
 
-        <main className={`workspace ${isMobile ? 'workspace--mobile' : 'workspace--desktop'}`}>
-          <div className={`content-grid ${isMobile ? 'content-grid--mobile' : ''}`}>
+        <main
+          className={`workspace ${isMobile ? 'workspace--mobile' : 'workspace--desktop'}${isSingleColumn ? ' workspace--single' : ''}`}
+        >
+          <div className={`content-grid ${isMobile ? 'content-grid--mobile' : ''}${isSingleColumn ? ' content-grid--single' : ''}`}>
             <ActiveTabContent
               activeExtraTab={activeExtraTab}
               activeTab={activeTab}
@@ -208,13 +237,12 @@ function AppLayout() {
               isMobile={isMobile}
               mobileExtraScreen={mobileExtraScreen}
               onExtraTabChange={openExtraTab}
+              onNavigateTab={openTab}
               onThemeChange={setThemeId}
               themeCatalog={themeCatalog}
             />
           </div>
         </main>
-
-        {isMobile && <BottomNav activeTab={activeTab} onChange={openTab} tabs={tabs} />}
       </div>
     </div>
   )

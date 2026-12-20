@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 android
+docs/*
+!docs/setup_android.md
+
+# MCP & Agent plugins
+.agents/
+mcp_config.json
+.mcp.json
+
 
 # Editor directories and files
 .vscode/*

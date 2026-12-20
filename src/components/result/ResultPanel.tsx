@@ -35,38 +35,84 @@ export function ResultPanel({ eyebrow = 'Output', hero, children, note, watermar
   const { isMobile } = useResponsive()
   const [expanded, setExpanded] = useState(false)
   const open = !isMobile || expanded
+  const displayValue = useCountUp(hero?.value ?? 0)
+  const covered =
+    hero?.progress === undefined ? undefined : Math.max(0, Math.min(1, hero.progress))
 
   return (
-    <section
-      className="panel result-panel editorial-grain"
-      data-expanded={open}
-      aria-label="Calculation results"
-    >
-      {watermark && <EditorialWatermark glyph={watermark} />}
-      <header className="result-panel__head">
-        <span className="result-panel__eyebrow">{eyebrow}</span>
-        {isMobile ? (
-          <button
-            type="button"
-            className="result-panel__toggle"
-            aria-expanded={expanded}
-            onClick={() => setExpanded((previous) => !previous)}
-          >
-            {expanded ? 'Hide details' : 'Details'}
-            <ChevronUp aria-hidden="true" className={expanded ? 'is-open' : undefined} />
-          </button>
+    <>
+      {isMobile && expanded && (
+        <div
+          className="result-panel__scrim"
+          aria-hidden="true"
+          onClick={() => setExpanded(false)}
+        />
+      )}
+
+      <section
+        className="panel result-panel editorial-grain"
+        data-expanded={open}
+        aria-label="Calculation results"
+      >
+        {watermark && <EditorialWatermark glyph={watermark} />}
+
+        {isMobile && !expanded && hero ? (
+          <div className="result-ribbon">
+            <div className="result-ribbon__copy">
+              <span className="result-ribbon__label">
+                {hero.label}
+                {covered !== undefined ? ` · ${Math.round(covered * 100)}% covered` : ''}
+              </span>
+              <div className="result-ribbon__metrics">
+                <strong className="result-ribbon__value num">{formatNumber(displayValue)}</strong>
+                {hero.hint && <span className="result-ribbon__hint">{hero.hint}</span>}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="result-panel__toggle"
+              aria-expanded={false}
+              onClick={() => setExpanded(true)}
+            >
+              Details
+              <ChevronUp aria-hidden="true" />
+            </button>
+          </div>
         ) : (
-          <span className="result-panel__badge">Sticky output</span>
+          <>
+            <header className="result-panel__head">
+              <span className="result-panel__eyebrow">{eyebrow}</span>
+              {isMobile ? (
+                <button
+                  type="button"
+                  className="result-panel__toggle"
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded(false)}
+                >
+                  Hide
+                  <ChevronUp aria-hidden="true" className="is-open" />
+                </button>
+              ) : (
+                <span className="result-panel__badge">Live spec</span>
+              )}
+            </header>
+
+            {hero && <ResultHero {...hero} />}
+
+            <div className="result-panel__body">
+              {children}
+              {note && <p className="result-panel__note">{note}</p>}
+            </div>
+          </>
         )}
-      </header>
 
-      {hero && <ResultHero {...hero} />}
-
-      <div className="result-panel__body">
-        {children}
-        {note && <p className="result-panel__note">{note}</p>}
-      </div>
-    </section>
+        {isMobile && !expanded && (
+          <span className="reiatsu-line result-ribbon__progress" aria-hidden="true">
+            <span style={{ width: covered === undefined ? '100%' : `${covered * 100}%` }} />
+          </span>
+        )}
+      </section>
+    </>
   )
 }
 
